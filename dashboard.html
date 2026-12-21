@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель управления Служанкой</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 24px 32px; text-align: center; }
+        header h1 { font-size: 1.5rem; font-weight: 600; }
+        header p { opacity: 0.9; font-size: 0.9rem; margin-top: 4px; }
+        .content { padding: 32px; }
+        .section { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .section:last-child { border-bottom: none; }
+        .section h2 { color: #4a5568; margin-bottom: 16px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+        .section h2 span { background: #667eea; color: white; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+        .form-group input, .form-group textarea { padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #667eea; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group textarea { min-height: 80px; resize: vertical; font-family: monospace; }
+        .btn-save { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 28px; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-save:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .btn-save:active { transform: translateY(0); }
+        .msg { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 0.9rem; }
+        .msg.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .msg.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .facts-list { background: #f8f9fa; border-radius: 6px; padding: 16px; max-height: 300px; overflow-y: auto; }
+        .fact-item { padding: 8px 0; border-bottom: 1px solid #e9ecef; font-size: 0.9rem; color: #495057; }
+        .fact-item:last-child { border-bottom: none; }
+        .empty-facts { color: #6c757d; font-style: italic; }
+        .login-box { max-width: 400px; margin: 60px auto; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); text-align: center; }
+        .login-box h2 { color: #4a5568; margin-bottom: 24px; }
+        .login-box .form-group { grid-column: 1; }
+        .field-hint { font-size: 0.75rem; color: #9ca3af; margin-top: 2px; }
+        .tg-accounts { margin-top: 16px; }
+        .tg-account-card { border: 1px solid #d1d5db; border-radius: 8px; padding: 14px; margin-bottom: 12px; background: #fafafa; }
+        .tg-account-card h4 { margin: 0 0 8px 0; color: #4a5568; font-size: 1rem; }
+        .tg-account-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; font-size: 0.85rem; color: #64748b; margin-bottom: 8px; }
+        .tg-account-row span.label { font-weight: 600; color: #9ca3af; }
+        .tg-account-actions { display: flex; gap: 6px; align-self: end; }
+        .btn-danger { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-add-account { background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin-bottom: 12px; }
+        .btn-add-account:hover { background: #059669; }
+        .form-group input[type="checkbox"] { width: auto; margin-right: 6px; }
+        .checkbox-group { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="login-box" id="loginView">
+            <h2>🔐 Вход в панель</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginKey">Пароль доступа</label>
+                    <input type="password" id="loginKey" name="key" required placeholder="Введите SERVER_SECRET_KEY">
+                </div>
+                <button type="submit" class="btn-save" style="width:100%;">Войти</button>
+            </form>
+            <p style="margin-top:16px; font-size:0.85rem; color:#64748b;">Пароль указан в переменной окружения SERVER_SECRET_KEY</p>
+        </div>
+
+        <div class="container" id="dashboardView" style="display:none;">
+            <header>
+                <h1>🤖 Служанка — панель управления</h1>
+                <p>Настройте ключи, характер и следите за памятью ИИ-агента</p>
+            </header>
+            <div class="content">
+                <div id="msgArea"></div>
+                <div class="section">
+                    <h2><span>⚙️</span> API-ключи и настройки</h2>
+                    <form id="configForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>GEMINI_API_KEY</label>
+                                <input type="password" name="gemini_api_key" value="{{gemini_api_key}}" placeholder="Ваш ключ Google Gemini">
+                                <div class="field-hint">Ключ от https://aistudio.google.com/app/apikey</div>
+                            </div>
+                            <div class="form-group">
+                                <label>SERVER_SECRET_KEY</label>
+                                <input type="password" name="server_secret_key" value="{{server_secret_key}}" placeholder="Пароль для защиты панелей">
+                                <div class="field-hint">Используется для /memory и /dashboard</div>
+                            </div>
+                            <div class="form-group">
+                                <label>TG_API_ID</label>
+                                <input type="text" name="tg_api_id" value="{{tg_api_id}}" placeholder="123456">
+                            </div>
+                            <div class="form-group">
+                                <label>TG_API_HASH</label>
+                                <input type="text" name="tg_api_hash" value="{{tg_api_hash}}" placeholder="Ваш API hash">
+                            </div>
+                            <div class="form-group full">
+                                <label>TG_SESSION_STRING</label>
+                                <input type="text" name="tg_session_string" value="{{tg_session_string}}" placeholder="Строка сессии от generate_tg_session.py">
+                                <div class="field-hint">Генерируется скриптом generate_tg_session.py</div>
+                            </div>
+                            <div class="form-group">
+                                <label>EMAIL_IMAP_HOST</label>
+                                <input type="text" name="email_imap_host" value="{{email_imap_host}}" placeholder="imap.mail.ru">
+                            </div>
+                            <div class="form-group">
+                                <label>EMAIL_SMTP_HOST</label>
+                                <input type="text" name="email_smtp_host" value="{{email_smtp_host}}" placeholder="smtp.mail.ru">
+                            </div>
+                            <div class="form-group">
+                                <label>EMAIL_USER</label>
+                                <input type="email" name="email_user" value="{{email_user}}" placeholder="ваша-почта@mail.ru">
+                            </div>
+                            <div class="form-group">
+                                <label>EMAIL_APP_PASSWORD</label>
+                                <input type="password" name="email_app_password" value="{{email_app_password}}" placeholder="Пароль приложения">
+                            </div>
+                            <div class="form-group full">
+                                <label>PERSONA_PROMPT (характер служаночки)</label>
+                                <textarea name="persona_prompt">{{persona_prompt}}</textarea>
+                                <div class="field-hint">Описание характера и манеры общения служаночки</div>
+                            </div>
+                            <div class="form-group full">
+                                <label>BLOCKED_APPS (через запятую)</label>
+                                <input type="text" name="blocked_apps" value="{{blocked_apps}}" placeholder="Игра1, Игра2, Соцсеть">
+                                <div class="field-hint">Список запрещённых приложений для блокировки</div>
+                            </div>
+
+                            <div class="form-group full tg-accounts">
+                                <h2 style="margin:0 0 12px 0; font-size:1rem; color:#4a5568; display:flex; align-items:center; gap:8px;">
+                                    <span style="background:#10b981; color:white; width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.7rem;">📱</span>
+                                    Аккаунты Telegram
+                                </h2>
+                                <button type="button" class="btn-add-account" id="btnAddTgAccount">+ Добавить аккаунт</button>
+                                <div id="tgAccountsList">
+                                    <!-- Аккаунты будут вставлены здесь JS -->
+                                </div>
+                                <input type="hidden" name="tg_accounts" id="tgAccountsHidden" value='{{tg_accounts_json}}'>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-save">💾 Сохранить настройки</button>
+                    </form>
+                </div>
+                <div class="section">
+                    <h2><span>🧠</span> Долговременная память (факты)</h2>
+                    <div class="facts-list" id="factsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkSession() {
+            const res = await fetch('/dashboard/check?key=' + encodeURIComponent('{{server_secret_key}}'));
+            const data = await res.json();
+            if (data.ok) {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('dashboardView').style.display = 'block';
+                loadFacts();
+            }
+        }
+
+        async function loadFacts() {
+            const res = await fetch('/memory?key=' + encodeURIComponent('{{server_secret_key}}'));
+            if (res.ok) {
+                const data = await res.json();
+                const facts = data.long_term_facts || [];
+                const list = document.getElementById('factsList');
+                if (facts.length === 0) {
+                    list.innerHTML = '<div class="empty-facts">Пока нет сохранённых фактов</div>';
+                } else {
+                    list.innerHTML = facts.map(f => '<div class="fact-item">• ' + escapeHtml(f) + '</div>').join('');
+                }
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return text;
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const key = document.getElementById('loginKey').value;
+            const res = await fetch('/dashboard/check?key=' + encodeURIComponent(key));
+            const data = await res.json();
+            if (data.ok) {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('dashboardView').style.display = 'block';
+                loadFacts();
+            } else {
+                alert('Неверный пароль');
+            }
+        };
+
+        document.getElementById('configForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            data.key = '{{server_secret_key}}';
+            const res = await fetch('/dashboard/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            const msgArea = document.getElementById('msgArea');
+            if (result.ok) {
+                msgArea.innerHTML = '<div class="msg success">✅ Настройки сохранены и применены без перезапуска сервера</div>';
+                loadFacts();
+            } else {
+                msgArea.innerHTML = '<div class="msg error">❌ Ошибка: ' + (result.detail || 'неизвестная ошибка') + '</div>';
+            }
+        };
+
+        // --- Управление аккаунтами Telegram ---
+        let tgAccounts = [];
+        try {
+            tgAccounts = JSON.parse(document.getElementById('tgAccountsHidden').value || '[]');
+        } catch (e) {
+            tgAccounts = [];
+        }
+
+        function renderTgAccounts() {
+            const list = document.getElementById('tgAccountsList');
+            if (tgAccounts.length === 0) {
+                list.innerHTML = '<div style="color:#9ca3af; font-size:0.85rem;">Аккаунты не добавлены. Нажмите "+ Добавить аккаунт".</div>';
+            } else {
+                list.innerHTML = tgAccounts.map((acc, idx) => `
+                    <div class="tg-account-card">
+                        <h4>${escapeHtml(acc.name || 'Безымянный')}</h4>
+                        <div class="tg-account-row">
+                            <div><span class="label">API ID:</span> ${escapeHtml(acc.api_id || '')}</div>
+                            <div><span class="label">API Hash:</span> ${escapeHtml(acc.api_hash || '')}</div>
+                            <div><span class="label">Session:</span> ${escapeHtml((acc.session_string || '').substring(0, 20))}...</div>
+                            <div class="tg-account-actions">
+                                <label class="checkbox-group">
+                                    <input type="checkbox" ${acc.is_control ? 'checked' : ''} onchange="toggleControl(${idx})">
+                                    Команды через Избранное
+                                </label>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-danger" onclick="deleteTgAccount(${idx})">Удалить</button>
+                    </div>
+                `).join('');
+            }
+            syncHiddenInput();
+        }
+
+        function syncHiddenInput() {
+            document.getElementById('tgAccountsHidden').value = JSON.stringify(tgAccounts);
+        }
+
+        function addTgAccount() {
+            const name = prompt('Название аккаунта (например, Публичный):');
+            if (!name) return;
+            const apiId = prompt('API ID:');
+            if (!apiId) return;
+            const apiHash = prompt('API Hash:');
+            if (!apiHash) return;
+            const session = prompt('Session String:');
+            if (!session) return;
+            const isControl = confirm('Скрытый аккаунт? (команды через Избранное)');
+
+            tgAccounts.push({
+                name: name.trim(),
+                api_id: apiId.trim(),
+                api_hash: apiHash.trim(),
+                session_string: session.trim(),
+                is_control: !!isControl,
+            });
+            renderTgAccounts();
+        }
+
+        function deleteTgAccount(idx) {
+            if (confirm('Удалить этот аккаунт?')) {
+                tgAccounts.splice(idx, 1);
+                renderTgAccounts();
+            }
+        }
+
+        function toggleControl(idx) {
+            tgAccounts[idx].is_control = !tgAccounts[idx].is_control;
+            syncHiddenInput();
+        }
+
+        document.getElementById('btnAddTgAccount').onclick = addTgAccount;
+
+        // Перехват сохранения формы — добавляем tg_accounts в JSON
+        const originalSave = document.getElementById('configForm').onsubmit;
+        document.getElementById('configForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            data.key = '{{server_secret_key}}';
+            data.tg_accounts = tgAccounts;
+            const res = await fetch('/dashboard/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            const msgArea = document.getElementById('msgArea');
+            if (result.ok) {
+                msgArea.innerHTML = '<div class="msg success">✅ Настройки сохранены и применены без перезапуска сервера</div>';
+                loadFacts();
+            } else {
+                msgArea.innerHTML = '<div class="msg error">❌ Ошибка: ' + (result.detail || 'неизвестная ошибка') + '</div>';
+            }
+        };
+
+        renderTgAccounts();
+
+        checkSession();
+    </script></body>
+</html>
